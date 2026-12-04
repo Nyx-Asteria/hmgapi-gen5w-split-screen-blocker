@@ -8,7 +8,7 @@
 
 Hide the factory split-screen overlay on compatible Hyundai and Kia Gen5W head units — with an optional side arrow for native navigation.
 
-[![Version](https://img.shields.io/badge/version-1.2.0--rc.1-3b82f6?style=flat-square)](gen5w-split-screen-blocker/mod.json)
+[![Version](https://img.shields.io/badge/version-1.2.0-3b82f6?style=flat-square)](gen5w-split-screen-blocker/mod.json)
 [![HMG-API](https://img.shields.io/badge/HMG--API-%E2%89%A5%201.0.0-2563eb?style=flat-square)](https://github.com/Open-HMG/HMG-API)
 [![License: MIT](https://img.shields.io/badge/license-MIT-22c55e?style=flat-square)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Gen5W-64748b?style=flat-square)](#compatibility)
@@ -105,7 +105,7 @@ If a **NEMESIS USB** release package is provided, extract it to the root of the 
 
 ## SPARK
 
-Add this repository to [SPARK](https://github.com/Nyx-Asteria/HMG-API-Utilities). The publisher manifest maps the existing standalone and HMG-API USB packages; NEMESIS downloads remain available separately in the release. **The existing 1.2.0-rc.1 is disposable test-signed**, not a permanent author-signed release. Remove a differently signed installation before testing; a future permanent-signed build will require a separate version.
+Add this repository to [SPARK](https://github.com/Nyx-Asteria/HMG-API-Utilities). The publisher manifest maps standalone and HMG-API USB packages for 1.2.0 and the historical RC; NEMESIS downloads remain available separately in the release. **1.2.0 is the permanent-signed release target.** The older 1.2.0-rc.1 is disposable test-signed and cannot be updated in place using a different signer. Remove any differently signed installation before installing the permanent-signed version.
 
 ## Settings
 

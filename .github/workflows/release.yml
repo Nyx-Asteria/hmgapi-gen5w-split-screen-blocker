@@ -1,0 +1,139 @@
+name: Build and publish permanent-signed release
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Build and publish the version declared in mod.json
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths: ['docs/release-requests/v1.2.0.txt']
+permissions:
+  contents: write
+concurrency:
+  group: split-screen-release
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish)
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check version and permanent signing configuration
+        env:
+          MOD_KEY: ${{ secrets.MOD_KEY }}
+          MOD_KEY_PUB: ${{ secrets.MOD_KEY_PUB }}
+          EXPECTED_AUTHOR_UUID: ${{ vars.NCPU_SIGNER_UUID || 'e3d2f300-2896-8a8b-ad51-107fa116267d' }}
+        run: |
+          set -eu
+          version=$(python3 -c 'import json; print(json.load(open("gen5w-split-screen-blocker/mod.json"))["version"])')
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            test "$version" = 1.2.0
+            grep -Fx 'publish=v1.2.0' docs/release-requests/v1.2.0.txt
+          fi
+          test -f ".github/release-notes/v$version.md"
+          test -f artwork/icon.png && test -f artwork/tile.png
+          if [ -z "$MOD_KEY" ] || [ -z "$MOD_KEY_PUB" ] || [ -z "$EXPECTED_AUTHOR_UUID" ]; then
+            echo "::error::Permanent signing is not configured: require MOD_KEY and MOD_KEY_PUB, plus approved signer identity."
+            exit 1
+          fi
+          if gh release view "v$version" >/dev/null 2>&1; then echo "::error::Release already exists"; exit 1; fi
+          test -z "$(git ls-remote --tags origin "refs/tags/v$version")"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Android build dependencies
+        run: |
+          set -eu
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-19" "build-tools;35.0.0"
+      - uses: actions/checkout@v4
+        with:
+          repository: Open-HMG/HMG-API
+          ref: daa083717f07565ba16dc8a4d26291b7d68d3bf4
+          path: .hmgapi
+          persist-credentials: false
+      - name: Build pinned SDK
+        run: |
+          set -eu
+          (cd .hmgapi && ./build.sh sdk)
+          mkdir -p "$RUNNER_TEMP/hmgapi-sdk"
+          unzip -q .hmgapi/out/dist/hmgapi-mod-sdk-*.zip -d "$RUNNER_TEMP/hmgapi-sdk"
+      - name: Build with approved permanent signer and verify signature
+        env:
+          MOD_KEY: ${{ secrets.MOD_KEY }}
+          MOD_KEY_PUB: ${{ secrets.MOD_KEY_PUB }}
+          EXPECTED_AUTHOR_UUID: ${{ vars.NCPU_SIGNER_UUID || 'e3d2f300-2896-8a8b-ad51-107fa116267d' }}
+        run: |
+          set -eu
+          test -n "$MOD_KEY" && test -n "$MOD_KEY_PUB"
+          umask 077
+          k="$RUNNER_TEMP/split-keys"
+          mkdir -p "$k"
+          printf '%s' "$MOD_KEY" | base64 -d > "$k/author.key"
+          printf '%s' "$MOD_KEY_PUB" | base64 -d > "$k/author.key.pub"
+          unset MOD_KEY MOD_KEY_PUB
+          sdk="$RUNNER_TEMP/hmgapi-sdk"
+          export HMGAPI_CP="$sdk/lib/hmgapi-engine.jar"
+          test "$(java -cp "$HMGAPI_CP" hmgapi.engine.Signing uuid "$k/author.key.pub")" = "$EXPECTED_AUTHOR_UUID"
+          export MOD_KEY="$k/author.key"
+          export ANDROID_JAR="$ANDROID_HOME/platforms/android-19/android.jar"
+          export BUILD_TOOLS="$ANDROID_HOME/build-tools/35.0.0"
+          export MKNEMESISMOD="$sdk/bin/mknemesismod.sh"
+          test -f "$MOD_KEY" && test -s "$MOD_KEY"
+          umask 022
+          sh gen5w-split-screen-blocker/build.sh
+          mkdir -p "$RUNNER_TEMP/verify" dist
+          unzip -q "gen5w-split-screen-blocker/out/gen5w-split-screen-blocker-v$VERSION.zip" -d "$RUNNER_TEMP/verify"
+          java -cp "$HMGAPI_CP" hmgapi.engine.Signing verify "$RUNNER_TEMP/verify" "$EXPECTED_AUTHOR_UUID"
+          cp gen5w-split-screen-blocker/out/*.zip gen5w-split-screen-blocker/out/SHA256SUMS dist/
+          printf 'source_commit=%s\nsdk_commit=daa083717f07565ba16dc8a4d26291b7d68d3bf4\nsigner_uuid=%s\nworkflow_run=%s\n' "$GITHUB_SHA" "$EXPECTED_AUTHOR_UUID" "$GITHUB_RUN_ID" > dist/BUILD-PROVENANCE.txt
+      - name: Clean signing keys
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/split-keys"
+      - name: Verify release package identity and wrappers
+        run: |
+          set -eu
+          (cd dist && sha256sum -c SHA256SUMS)
+          python3 - <<'PY'
+          import io,json,os,zipfile
+          from pathlib import Path
+          v=os.environ["VERSION"]
+          id="gen5w-split-screen-blocker"
+          n=f"{id}-v{v}"
+          d=Path("dist")
+          expected={n+".zip",n+"-hmgapi-usb.zip",n+"-nemesis-package.zip",n+"-nemesis-usb.zip","SHA256SUMS","BUILD-PROVENANCE.txt"}
+          assert {p.name for p in d.iterdir()}==expected
+          for p in d.glob("*.zip"):
+              with zipfile.ZipFile(p) as z: assert z.testzip() is None
+          b=(d/(n+".zip")).read_bytes()
+          with zipfile.ZipFile(io.BytesIO(b)) as z:
+              m=json.loads(z.read("mod.json"))
+              assert m==json.loads(Path(id+"/mod.json").read_text())
+              assert (m["id"],m["version"])==(id,v)
+              assert {"META-HMGAPI/manifest.json","META-HMGAPI/signature","hooks.jar","settings.json"}<=set(z.namelist())
+          member="HMGAPI/updates/"+n+".zip"
+          with zipfile.ZipFile(d/(n+"-hmgapi-usb.zip")) as z: assert z.read(member)==b
+          np=(d/(n+"-nemesis-package.zip")).read_bytes()
+          with zipfile.ZipFile(io.BytesIO(np)) as z: assert z.read("mod/package.zip")==b
+          with zipfile.ZipFile(d/(n+"-nemesis-usb.zip")) as z: assert z.read("packages/hmgapi."+id+".zip")==np
+          m=json.loads(Path("Spark-Manifest.json").read_text())
+          assert {"assetPattern":n+".zip","format":"standalone","packages":[id]} in m["distribution"]
+          assert {"assetPattern":n+"-hmgapi-usb.zip","format":"wrapper","packages":[id],"members":[{"package":id,"path":member}]} in m["distribution"]
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: split-screen-permanent-signed-${{ github.sha }}
+          path: dist/*
+          if-no-files-found: error
+      - name: Publish stable release
+        run: |
+          set -eu
+          gh release create "v$VERSION" dist/* --target "$GITHUB_SHA" --title "Gen5W Split Screen Blocker $VERSION" --notes-file ".github/release-notes/v$VERSION.md" --latest
