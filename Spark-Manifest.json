@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "repository": "https://github.com/Nyx-Asteria/hmgapi-gen5w-split-screen-blocker",
+  "packages": [
+    {
+      "id": "gen5w-split-screen-blocker",
+      "internalId": "gen5w-split-screen-blocker",
+      "name": "Gen5W Split Screen Blocker",
+      "author": "DeFlight, LLC",
+      "forkBy": "Nyx-Asteria",
+      "upstreamRepository": "https://github.com/DeFlight/hmgapi-gen5w-split-screen-blocker",
+      "description": "Blocks the factory Gen5W right-side split-screen overlay, with an optional native navigation arrow. Recognized firmware only. Existing RC is disposable test-signed.",
+      "icon": "artwork/icon.png",
+      "tile": "artwork/tile.png",
+      "previews": []
+    }
+  ],
+  "distribution": [
+    {
+      "assetPattern": "gen5w-split-screen-blocker-v1.2.0-rc.1.zip",
+      "format": "standalone",
+      "packages": [
+        "gen5w-split-screen-blocker"
+      ]
+    },
+    {
+      "assetPattern": "gen5w-split-screen-blocker-v1.2.0-rc.1-hmgapi-usb.zip",
+      "format": "wrapper",
+      "packages": [
+        "gen5w-split-screen-blocker"
+      ],
+      "members": [
+        {
+          "package": "gen5w-split-screen-blocker",
+          "path": "HMGAPI/updates/gen5w-split-screen-blocker-v1.2.0-rc.1.zip"
+        }
+      ]
+    }
+  ]
+}

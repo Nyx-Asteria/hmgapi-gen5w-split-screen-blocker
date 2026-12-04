@@ -2,7 +2,6 @@ name: Prerelease (test-signed)
 
 on:
   push:
-    branches: [main]
     tags:
       - "v*-rc.*"
       - "v*-beta.*"
