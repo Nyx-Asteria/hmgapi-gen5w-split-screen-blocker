@@ -12,49 +12,130 @@
       "description": "Blocks the factory Gen5W right-side split-screen overlay, with an optional native navigation arrow. Recognized firmware only; packaged release vehicle validation pending.",
       "icon": "artwork/icon.png",
       "tile": "artwork/tile.png",
-      "previews": []
+      "previews": [],
+      "longDescription": "Suppresses the factory right-side split-screen overlay on recognized firmware, with an independent optional native-navigation arrow. Checks firmware signatures and expected methods before applying hooks; unknown firmware remains unchanged. Navigation-arrow behavior was observed during K5 hook-isolation testing, not full fork acceptance.",
+      "categories": [
+        "nyx-asteria",
+        "hmg-api",
+        "customization"
+      ],
+      "tags": [
+        "Split Screen",
+        "Full Screen",
+        "Navigation",
+        "Display"
+      ],
+      "lifecycle": {
+        "status": "experimental"
+      },
+      "compatibleFrameworks": [
+        {
+          "id": "hmgapi",
+          "version": ">=1.0.0"
+        }
+      ],
+      "documentation": [
+        {
+          "label": "Official documentation",
+          "url": "https://github.com/Nyx-Asteria/hmgapi-gen5w-split-screen-blocker#readme"
+        },
+        {
+          "label": "Release downloads",
+          "url": "https://github.com/Nyx-Asteria/hmgapi-gen5w-split-screen-blocker/releases"
+        }
+      ],
+      "support": [
+        {
+          "label": "Report an issue",
+          "url": "https://github.com/Nyx-Asteria/hmgapi-gen5w-split-screen-blocker/issues"
+        }
+      ],
+      "installationWarnings": [
+        "Remove the original differently signed DeFlight package before installing this fork; both share a mod ID.",
+        "The historical RC is test-signed; use the permanently signed release for normal installation.",
+        "Upstream vehicle reports do not establish compatibility with this fork."
+      ],
+      "requiredEquipment": [
+        "Recognized RightScreenHome firmware signature"
+      ],
+      "license": "MIT",
+      "excludedReleases": [
+        "*-rc*"
+      ]
     }
   ],
   "distribution": [
     {
-      "assetPattern": "gen5w-split-screen-blocker-v1.2.0-rc.1.zip",
+      "assetPattern": "gen5w-split-screen-blocker-v*0.zip",
       "format": "standalone",
       "packages": [
         "gen5w-split-screen-blocker"
       ]
     },
     {
-      "assetPattern": "gen5w-split-screen-blocker-v1.2.0-rc.1-hmgapi-usb.zip",
-      "format": "wrapper",
-      "packages": [
-        "gen5w-split-screen-blocker"
-      ],
-      "members": [
-        {
-          "package": "gen5w-split-screen-blocker",
-          "path": "HMGAPI/updates/gen5w-split-screen-blocker-v1.2.0-rc.1.zip"
-        }
-      ]
-    },
-    {
-      "assetPattern": "gen5w-split-screen-blocker-v1.2.0.zip",
+      "assetPattern": "gen5w-split-screen-blocker-v*1.zip",
       "format": "standalone",
       "packages": [
         "gen5w-split-screen-blocker"
       ]
     },
     {
-      "assetPattern": "gen5w-split-screen-blocker-v1.2.0-hmgapi-usb.zip",
-      "format": "wrapper",
+      "assetPattern": "gen5w-split-screen-blocker-v*2.zip",
+      "format": "standalone",
       "packages": [
         "gen5w-split-screen-blocker"
-      ],
-      "members": [
-        {
-          "package": "gen5w-split-screen-blocker",
-          "path": "HMGAPI/updates/gen5w-split-screen-blocker-v1.2.0.zip"
-        }
+      ]
+    },
+    {
+      "assetPattern": "gen5w-split-screen-blocker-v*3.zip",
+      "format": "standalone",
+      "packages": [
+        "gen5w-split-screen-blocker"
+      ]
+    },
+    {
+      "assetPattern": "gen5w-split-screen-blocker-v*4.zip",
+      "format": "standalone",
+      "packages": [
+        "gen5w-split-screen-blocker"
+      ]
+    },
+    {
+      "assetPattern": "gen5w-split-screen-blocker-v*5.zip",
+      "format": "standalone",
+      "packages": [
+        "gen5w-split-screen-blocker"
+      ]
+    },
+    {
+      "assetPattern": "gen5w-split-screen-blocker-v*6.zip",
+      "format": "standalone",
+      "packages": [
+        "gen5w-split-screen-blocker"
+      ]
+    },
+    {
+      "assetPattern": "gen5w-split-screen-blocker-v*7.zip",
+      "format": "standalone",
+      "packages": [
+        "gen5w-split-screen-blocker"
+      ]
+    },
+    {
+      "assetPattern": "gen5w-split-screen-blocker-v*8.zip",
+      "format": "standalone",
+      "packages": [
+        "gen5w-split-screen-blocker"
+      ]
+    },
+    {
+      "assetPattern": "gen5w-split-screen-blocker-v*9.zip",
+      "format": "standalone",
+      "packages": [
+        "gen5w-split-screen-blocker"
       ]
     }
-  ]
+  ],
+  "maintainer": "Nyx-Asteria",
+  "manifestVersion": 2
 }
